@@ -24,19 +24,19 @@ jobs:
   nix:
     runs-on: [huiting13]
     container:
-      image: nixos/nix  # Using a NixOS Docker image
+      image: ghcr.io/catthehacker/ubuntu:act-24.04 #nixos/nix  # Using a NixOS Docker image
     strategy:
       fail-fast: false
     steps:
-      - name: Enable Flakes 
-        run: |
-          mkdir -p /etc/nix
-          echo 'experimental-features = flakes nix-command' | tee -a /etc/nix/nix.conf  # Enable flakes
-      - name: Configure Nix Channels 
-        run: |
-          nix-channel --add https://channels.nixos.org/nixos-unstable nixpkgs
-          nix-channel --update
-          nix-env -iA nixpkgs.nodejs_22
+      # - name: Enable Flakes 
+      #   run: |
+      #     mkdir -p /etc/nix
+      #     echo 'experimental-features = flakes nix-command' | tee -a /etc/nix/nix.conf  # Enable flakes
+      # - name: Configure Nix Channels 
+      #   run: |
+      #     nix-channel --add https://channels.nixos.org/nixos-unstable nixpkgs
+      #     nix-channel --update
+      #     nix-env -iA nixpkgs.nodejs_22
       - uses: actions/checkout@v7
       - uses: cachix/install-nix-action@v32
       - uses: cachix/cachix-action@v17
