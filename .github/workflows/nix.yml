@@ -8,6 +8,19 @@ on:
       - main
 
 jobs:
+  check-vm:
+    runs-on: [huiting13]
+    steps:
+      - run: |
+          cat /etc/lsb-release
+      - name: Check nix
+        run: |
+          nix --version
+      - name: Try nix-env
+        run: |
+          nix-channel --add https://channels.nixos.org/nixos-unstable nixpkgs
+          nix-channel --update
+          nix-env -iA nixpkgs.nodejs_22
   nix:
     runs-on: [huiting13]
     container:
@@ -15,10 +28,16 @@ jobs:
     strategy:
       fail-fast: false
     steps:
-      - run: |
+      - name: Enable Flakes 
+        run: |
           mkdir -p /etc/nix
           echo 'experimental-features = flakes nix-command' | tee -a /etc/nix/nix.conf  # Enable flakes
-      - uses: actions/checkout@v6
+      - name: Configure Nix Channels 
+        run: |
+          nix-channel --add https://channels.nixos.org/nixos-unstable nixpkgs
+          nix-channel --update
+          nix-env -iA nixpkgs.nodejs_22
+      - uses: actions/checkout@v7
       - uses: cachix/install-nix-action@v32
       - uses: cachix/cachix-action@v17
         with:
