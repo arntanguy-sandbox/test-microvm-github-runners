@@ -24,7 +24,21 @@ jobs:
       #     nix-env -iA nixpkgs.nodejs_22
       - name: "Try actions/checkout"
         uses: actions/checkout@v7
+
   nix:
+    runs-on: [huiting13]
+    steps:
+      - name: "Try actions/checkout"
+        uses: actions/checkout@v7
+      - name: "Checking flake"
+        run: |
+          nix flake check -L
+      - name: "Checking build and tests"
+        run: |
+          nix build -L
+
+
+  docker:
     runs-on: [huiting13]
     container:
       image: ghcr.io/catthehacker/ubuntu:act-24.04 #nixos/nix  # Using a NixOS Docker image
