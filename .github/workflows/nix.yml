@@ -9,6 +9,7 @@ on:
 
 jobs:
   check-vm:
+    # test
     runs-on: [huiting13]
     steps:
       - run: |
