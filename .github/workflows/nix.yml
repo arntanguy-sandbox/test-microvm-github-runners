@@ -17,13 +17,30 @@ jobs:
       - name: Check nix
         run: |
           nix --version
-      # - name: Try nix-env
-      #   run: |
-      #     nix-channel --add https://channels.nixos.org/nixos-unstable nixpkgs
-      #     nix-channel --update
-      #     nix-env -iA nixpkgs.nodejs_22
+      - name: Check node
+        run: |
+          node --version
       - name: "Try actions/checkout"
         uses: actions/checkout@v7
+
+  build-in-nix:
+    runs-on: [huiting13]
+    strategy:
+      fail-fast: false
+      matrix:
+        build-type: [Debug, RelWithDebInfo]
+        compiler: [gcc, clang]
+    steps:
+      - name: "Try actions/checkout"
+        uses: actions/checkout@v7
+      - name: Install dependencies
+        run: |
+          nix develop
+      - name: Build and test
+        uses: jrl-umi3218/github-actions/build-cmake-project@master
+        with:
+          compiler: ${{ matrix.compiler }}
+          build-type: ${{ matrix.build-type }}
 
   nix:
     runs-on: [huiting13]
@@ -37,32 +54,13 @@ jobs:
         run: |
           nix build -L
 
-
-  docker:
+  use-docker:
     runs-on: [huiting13]
-    container:
-      image: ghcr.io/catthehacker/ubuntu:act-24.04 #nixos/nix  # Using a NixOS Docker image
-    strategy:
-      fail-fast: false
     steps:
-      # - name: Enable Flakes
-      #   run: |
-      #     mkdir -p /etc/nix
-      #     echo 'experimental-features = flakes nix-command' | tee -a /etc/nix/nix.conf  # Enable flakes
-      # - name: Configure Nix Channels
-      #   run: |
-      #     nix-channel --add https://channels.nixos.org/nixos-unstable nixpkgs
-      #     nix-channel --update
-      #     nix-env -iA nixpkgs.nodejs_22
-      - uses: actions/checkout@v7
-      - uses: cachix/install-nix-action@v32
-      - uses: cachix/cachix-action@v17
-        with:
-          name: mc-rtc-nix
-          # authToken: '${{ secrets.CACHIX_AUTH_TOKEN }}'
-          extraPullNames: "ros,gepetto"
-      - run: nix flake check -L
-      - run: nix build -L
+      - name: "try using docker"
+        run: |
+          docker pull hello-world
+
   check:
     if: always()
     name: check-macos-linux-nix
