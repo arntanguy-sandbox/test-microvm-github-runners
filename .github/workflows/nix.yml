@@ -17,11 +17,13 @@ jobs:
       - name: Check nix
         run: |
           nix --version
-      - name: Try nix-env
-        run: |
-          nix-channel --add https://channels.nixos.org/nixos-unstable nixpkgs
-          nix-channel --update
-          nix-env -iA nixpkgs.nodejs_22
+      # - name: Try nix-env
+      #   run: |
+      #     nix-channel --add https://channels.nixos.org/nixos-unstable nixpkgs
+      #     nix-channel --update
+      #     nix-env -iA nixpkgs.nodejs_22
+      - name: "Try actions/checkout"
+        uses: actions/checkout@v7
   nix:
     runs-on: [huiting13]
     container:
@@ -29,11 +31,11 @@ jobs:
     strategy:
       fail-fast: false
     steps:
-      # - name: Enable Flakes 
+      # - name: Enable Flakes
       #   run: |
       #     mkdir -p /etc/nix
       #     echo 'experimental-features = flakes nix-command' | tee -a /etc/nix/nix.conf  # Enable flakes
-      # - name: Configure Nix Channels 
+      # - name: Configure Nix Channels
       #   run: |
       #     nix-channel --add https://channels.nixos.org/nixos-unstable nixpkgs
       #     nix-channel --update
